@@ -26,8 +26,10 @@ fi
 HEADLESS="$(get_virtual_display_name)"
 
 # Ensure the virtual is actually enabled BEFORE blinding the physical output.
+# Note: KWin virtual outputs (krfb) cannot be toggled and omit the 'enabled'
+# field in kscreen-doctor -j (they are always enabled while connected).
 _is_enabled() { kscreen-doctor -j | python3 -c \
-  "import sys,json;sys.exit(0 if any(o['name']=='$1' and o.get('enabled') for o in json.load(sys.stdin)['outputs']) else 1)"; }
+  "import sys,json;sys.exit(0 if any(o['name']=='$1' and o.get('connected') and o.get('enabled', True) for o in json.load(sys.stdin)['outputs']) else 1)"; }
 _is_enabled "$HEADLESS" || { kscreen-doctor "output.$HEADLESS.enable" >> "$LOG" 2>&1; sleep 0.5; }
 if ! _is_enabled "$HEADLESS"; then
     log "connect ERROR: virtual $HEADLESS not enabled; leaving physical ON"
